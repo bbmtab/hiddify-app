@@ -36,11 +36,6 @@ jobs:
           platform: android-apk
           generated-code: false
 
-      - name: Resolve Maven Central through Google's mirror
-        run: |
-          mkdir -p ~/.gradle/init.d
-          cp .github/gradle/maven-central-mirror.init.gradle ~/.gradle/init.d/
-
       - name: Build APK
         env:
           SENTRY_DSN: ''
