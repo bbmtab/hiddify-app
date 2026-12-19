@@ -55,6 +55,20 @@ class GeneralPage extends HookConsumerWidget {
               value: ref.watch(hapticServiceProvider),
               onChanged: ref.read(hapticServiceProvider.notifier).updatePreference,
             ),
+            SwitchListTile.adaptive(
+              title: Text(t.pages.settings.general.launchOnBoot),
+              subtitle: Text(t.pages.settings.general.launchOnBootMsg),
+              secondary: const Icon(Icons.power_settings_new_rounded),
+              value: ref.watch(Preferences.launchOnBoot),
+              onChanged: ref.read(Preferences.launchOnBoot.notifier).update,
+            ),
+            SwitchListTile.adaptive(
+              title: Text(t.pages.settings.general.autoReconnect),
+              subtitle: Text(t.pages.settings.general.autoReconnectMsg),
+              secondary: const Icon(Icons.wifi_tethering_rounded),
+              value: ref.watch(Preferences.autoReconnect),
+              onChanged: ref.read(Preferences.autoReconnect.notifier).update,
+            ),
           ],
           if (PlatformUtils.isIOS)
             SwitchListTile.adaptive(

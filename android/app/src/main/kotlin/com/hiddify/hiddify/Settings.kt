@@ -94,6 +94,14 @@ object Settings {
         get() = preferences.getBoolean(SettingsKey.STARTED_BY_USER, false)
         set(value) = preferences.edit().putBoolean(SettingsKey.STARTED_BY_USER, value).apply()
 
+    var launchOnBoot: Boolean
+        get() = preferences.getBoolean(SettingsKey.LAUNCH_ON_BOOT, false)
+        set(value) = preferences.edit().putBoolean(SettingsKey.LAUNCH_ON_BOOT, value).apply()
+
+    var autoReconnect: Boolean
+        get() = preferences.getBoolean(SettingsKey.AUTO_RECONNECT, false)
+        set(value) = preferences.edit().putBoolean(SettingsKey.AUTO_RECONNECT, value).apply()
+
     fun serviceClass(): Class<*> {
         return when (serviceMode) {
             ServiceMode.VPN -> VPNService::class.java

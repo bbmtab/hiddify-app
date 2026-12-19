@@ -133,12 +133,15 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
   container.listen(activeProxyNotifierProvider, (previous, next) {});
 
   if (!kIsWeb) {
-    if (PlatformUtils.isDesktop) {
+    if (PlatformUtils.isDesktop || PlatformUtils.isAndroid) {
       await _safeInit(
         "restore previous connection",
         () => container.read(connectionNotifierProvider.notifier).restoreConnectionOnStartup(),
         timeout: 5000,
       );
+    }
+
+    if (PlatformUtils.isDesktop) {
       // nothing at start waits for the tray: it rebuilds on every connection change, and a
       // connection restored just above keeps it rebuilding for a while (it used to time out here)
       container.listen(systemTrayNotifierProvider, (_, next) {

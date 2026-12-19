@@ -390,13 +390,15 @@ class BoxService(
         }
     }
 
+    private fun restartMode(): Int =
+        if (Settings.autoReconnect) Service.START_STICKY else Service.START_NOT_STICKY
+
     @OptIn(DelicateCoroutinesApi::class)
-    @Suppress("SameReturnValue")
     internal fun onStartCommand(intent: Intent?): Int {
         val startCore = intent?.getBooleanExtra(EXTRA_START_CORE, true) ?: true
         // Already up, and in the foreground: ignore duplicate start intents.
         if (status.value == Status.Started) {
-            return Service.START_NOT_STICKY
+            return restartMode()
         }
         // Every start comes through startForegroundService, and Android kills the app ("did not
         // then call Service.startForeground()") when the service stops, or 10 seconds pass,
@@ -410,7 +412,7 @@ class BoxService(
             Log.e(TAG, "cannot go to the foreground", e)
         }
         if (status.value == Status.Starting) {
-            return Service.START_NOT_STICKY
+            return restartMode()
         }
         // A stop is still tearing down Mobile/VPN; wait then start so reconnect
         // after disconnect does not hit CreateService from a raced Mobile.setup.
@@ -423,7 +425,7 @@ class BoxService(
                 }
                 if (status.value == Status.Stopped) start(startCore)
             }
-            return Service.START_NOT_STICKY
+            return restartMode()
         }
         status.value = Status.Starting
 
@@ -443,7 +445,7 @@ class BoxService(
             startedCore = startCore
             startService(startCore)?.let { teardown(it) }
         }
-        return Service.START_NOT_STICKY
+        return restartMode()
     }
 
     fun onBind(intent: Intent): IBinder {

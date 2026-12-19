@@ -106,6 +106,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
           coreStatus is CoreWaiting ||
           coreStatus is CoreNoAvailableProxies ||
           coreStatus is CoreStarting,
+      autoReconnectEnabled: PlatformUtils.isAndroid && ref.read(Preferences.autoReconnect),
     );
     if (!shouldRestore) {
       loggy.debug("no previous connection to restore");
