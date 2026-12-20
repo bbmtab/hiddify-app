@@ -1,13 +1,15 @@
-/// Decides whether the tunnel should be brought back up when the desktop app starts.
+/// Decides whether the tunnel should be brought back up when the app starts.
 ///
-/// Only desktop restores the previous session: mobile relies on the platform VPN
-/// service and the quick-settings tile, which bring their own lifecycle.
+/// Desktop restores the previous session by default. Android restores it when the user
+/// enabled auto reconnect; mobile otherwise relies on the platform VPN service and the
+/// quick-settings tile, which bring their own lifecycle.
 bool shouldRestoreConnectionOnStartup({
   required bool isDesktop,
   required bool startedByUser,
   required bool hasActiveProfile,
   bool isAlreadyRunning = false,
-}) => isDesktop && startedByUser && hasActiveProfile && !isAlreadyRunning;
+  bool autoReconnectEnabled = false,
+}) => (isDesktop || autoReconnectEnabled) && startedByUser && hasActiveProfile && !isAlreadyRunning;
 
 /// The VPN service that ran a connection the user started went away (#2718): the app connects
 /// again once, so a service crash or restart costs a short drop instead of the VPN. Not with the

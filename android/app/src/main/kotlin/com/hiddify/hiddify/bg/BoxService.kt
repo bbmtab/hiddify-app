@@ -438,8 +438,10 @@ class BoxService(
         service.stopSelf()
     }
 
+    private fun restartMode(status: Status): Int =
+        if (Settings.autoReconnect) StartCommand.forStart(status) else StartCommand.NOT_RUNNING
+
     @OptIn(DelicateCoroutinesApi::class)
-    @Suppress("SameReturnValue")
     internal fun onStartCommand(intent: Intent?): Int {
         // No intent: Android started the sticky service again after it ended the process (see
         // StartCommand). The user stopped it meanwhile: run nothing. Not a foreground start,
@@ -454,7 +456,7 @@ class BoxService(
         // Already up, and in the foreground: ignore duplicate start intents. Still sticky: the
         // last answer is the one Android keeps.
         if (status.value == Status.Started) {
-            return StartCommand.forStart(Status.Started)
+            return restartMode(Status.Started)
         }
         // Every start comes through startForegroundService, and Android kills the app ("did not
         // then call Service.startForeground()") when the service stops, or 10 seconds pass,
@@ -468,7 +470,7 @@ class BoxService(
             Log.e(TAG, "cannot go to the foreground", e)
         }
         if (status.value == Status.Starting) {
-            return StartCommand.forStart(Status.Starting)
+            return restartMode(Status.Starting)
         }
         // A stop is still tearing down the core/VPN; wait then start so reconnect
         // after disconnect does not hit CreateService from a raced core setup. Sticky like any
@@ -482,7 +484,7 @@ class BoxService(
                 }
                 if (status.value == Status.Stopped) start(startCore)
             }
-            return StartCommand.forStart(Status.Stopping)
+            return restartMode(Status.Stopping)
         }
         status.value = Status.Starting
 
@@ -507,7 +509,7 @@ class BoxService(
             startedCore = startCore
             startService(startCore)?.let { teardown(it) }
         }
-        return StartCommand.forStart(Status.Stopped)
+        return restartMode(Status.Stopped)
     }
 
     fun onBind(intent: Intent): IBinder {

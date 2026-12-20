@@ -23,6 +23,8 @@ object SettingsKey {
     // cache
 
     const val STARTED_BY_USER = "${KEY_PREFIX}started_by_user"
+    const val LAUNCH_ON_BOOT = "${KEY_PREFIX}launch_on_boot"
+    const val AUTO_RECONNECT = "${KEY_PREFIX}auto_reconnect"
     const val CONFIG_OPTIONS = "config_options_json"
 
 

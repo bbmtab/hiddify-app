@@ -160,6 +160,12 @@ abstract class Preferences {
 
   static final startedByUser = PreferencesNotifier.create<bool, bool>("started_by_user", false);
 
+  /// Android: restore the last active connection when Hiddify starts or the system restarts the service.
+  static final autoReconnect = PreferencesNotifier.create<bool, bool>("auto_reconnect", false);
+
+  /// Android: start the last active connection after the device reboots.
+  static final launchOnBoot = PreferencesNotifier.create<bool, bool>("launch_on_boot", false);
+
   static final storeReviewedByUser = PreferencesNotifier.create<bool, bool>("store_reviewed_by_user", false);
 
   /// When this install first ran past the intro, so the Telegram channel is offered only after a while of use.

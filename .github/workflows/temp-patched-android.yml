@@ -1,0 +1,88 @@
+name: Temp Patched Android APK
+
+on:
+  workflow_dispatch:
+
+env:
+  CHANNEL: prod
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+
+      - uses: ./.github/actions/setup-flutter
+        with:
+          platform: android-apk
+          generated-code: false
+
+      - name: Build APK
+        env:
+          SENTRY_DSN: ''
+        run: |
+          set -o pipefail
+          for wait in 90 180 0; do
+            if make android-apk-release 2>&1 | tee build.log; then exit 0; fi
+            if [[ $wait == 0 ]] || ! grep -qE 'status code 429|Could not (GET|resolve)|while downloading artifacts' build.log; then
+              exit 1
+            fi
+            echo "::warning::a download failed; building again in ${wait}s"
+            sleep "$wait"
+          done
+
+      - name: Collect the APKs
+        run: |
+          mkdir out
+          ls -R build/app/outputs
+          apk=build/app/outputs/flutter-apk
+          cp $apk/*arm64-v8a*.apk out/Hiddify-Android-arm64.apk
+          cp $apk/app-release.apk out/Hiddify-Android-universal.apk || true
+          ls -la out
+
+
+      - name: Sign APKs with reusable keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.HIDDIFY_PATCH_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.HIDDIFY_PATCH_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.HIDDIFY_PATCH_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.HIDDIFY_PATCH_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/hiddify-patch.jks"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$(find "$SDK/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          for f in out/*.apk; do
+            "$APKSIGNER" sign --ks "$RUNNER_TEMP/hiddify-patch.jks" --ks-pass "pass:$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASSWORD" --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true "$f"
+            "$APKSIGNER" verify --print-certs "$f" | head -n 6
+          done
+          rm -f "$RUNNER_TEMP/hiddify-patch.jks"
+
+      - name: Upload the artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: hiddify-patched-apk
+          path: out
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
