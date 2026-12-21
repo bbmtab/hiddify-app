@@ -166,6 +166,9 @@ abstract class Preferences {
   /// Android: start the last active connection after the device reboots.
   static final launchOnBoot = PreferencesNotifier.create<bool, bool>("launch_on_boot", false);
 
+  /// Android: AlarmManager watchdog restarts the service if the system kills it.
+  static final watchdogEnabled = PreferencesNotifier.create<bool, bool>("watchdog_enabled", false);
+
   static final storeReviewedByUser = PreferencesNotifier.create<bool, bool>("store_reviewed_by_user", false);
 
   /// When this install first ran past the intro, so the Telegram channel is offered only after a while of use.

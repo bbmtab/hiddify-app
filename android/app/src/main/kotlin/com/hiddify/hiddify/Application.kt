@@ -10,6 +10,7 @@ import android.net.ConnectivityManager
 import android.os.PowerManager
 import androidx.core.content.getSystemService
 import com.hiddify.hiddify.bg.AppChangeReceiver
+import com.hiddify.hiddify.bg.Watchdog
 import com.hiddify.hiddify.widget.HomeWidget
 
 class Application : Application() {
@@ -47,11 +48,15 @@ class Application : Application() {
             })
             // a widget's connect button is built for these settings: rebuild it when they change
             widgetTapWatch = Settings.watchWidgetTap { HomeWidget.refresh(app) }
+            // arm or cancel the AlarmManager watchdog as soon as its toggle changes
+            watchdogWatch = Settings.watchWatchdog { Watchdog.sync(app) }
+            Watchdog.sync(app)
             HomeWidget.onProcessStart(app)
             initialized = true
         }
 
         private var widgetTapWatch: SharedPreferences.OnSharedPreferenceChangeListener? = null
+        private var watchdogWatch: SharedPreferences.OnSharedPreferenceChangeListener? = null
         val notification by lazy { application.getSystemService<NotificationManager>()!! }
         val connectivity by lazy { application.getSystemService<ConnectivityManager>()!! }
         val packageManager by lazy { application.packageManager }

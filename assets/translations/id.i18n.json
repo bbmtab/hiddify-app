@@ -457,6 +457,8 @@
         "launchOnBootMsg": "Mulai Hiddify dan sambungkan kembali profil terakhir yang aktif setelah perangkat dinyalakan ulang",
         "autoReconnect": "Sambung ulang koneksi terakhir otomatis",
         "autoReconnectMsg": "Pulihkan profil terakhir yang aktif saat Hiddify atau layanan VPN dimulai ulang",
+        "watchdog": "Watchdog koneksi",
+        "watchdogMsg": "Mulai ulang layanan jika sistem menghentikannya. Memeriksa tiap 15 menit; nonaktifkan jika menguras baterai",
         "connectionTestUrl": "URL uji koneksi",
         "clashApiPort": "Port API Clash",
         "useSystemTlsEngine": "Gunakan TLS sistem jika tersedia",

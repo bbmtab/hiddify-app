@@ -25,6 +25,8 @@ class BootReceiver : BroadcastReceiver() {
             else -> return
         }
         Application.initialize(context)
+        // Re-arm the watchdog even when the boot/auto-reconnect start is off.
+        Watchdog.sync(context)
         val shouldStart = Settings.launchOnBoot ||
             (Settings.autoReconnect && Settings.startedByUser)
         if (!shouldStart) return

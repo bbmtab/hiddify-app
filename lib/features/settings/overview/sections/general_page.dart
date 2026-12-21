@@ -62,6 +62,13 @@ class GeneralPage extends HookConsumerWidget {
               value: ref.watch(Preferences.autoReconnect),
               onChanged: ref.read(Preferences.autoReconnect.notifier).update,
             ),
+            SwitchListTile.adaptive(
+              title: Text(t.pages.settings.general.watchdog),
+              subtitle: Text(t.pages.settings.general.watchdogMsg),
+              secondary: const Icon(Icons.shield_rounded),
+              value: ref.watch(Preferences.watchdogEnabled),
+              onChanged: ref.read(Preferences.watchdogEnabled.notifier).update,
+            ),
           ],
           if (PlatformUtils.isIOS)
             SwitchListTile.adaptive(

@@ -76,6 +76,11 @@ class BoxService(
         var activePlatformInterface: PlatformInterface? = null
             private set
 
+        /** Whether a VPN/proxy service instance is currently alive in this process. */
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+
         private var initializeOnce = false
         private lateinit var workingDir: File
         private fun initialize() {
@@ -369,6 +374,7 @@ class BoxService(
         // core's goes down, and stays until the core is back or the user stops.
         val block = failure != null && KillSwitch.on && service is VPNService && service.blockAll()
         Settings.startedByUser = false
+        Watchdog.sync(Application.application)
         withContext(Dispatchers.Main) {
             // still listening while blocked: the user's stop must reach the service
             if (receiverRegistered && !block) {
@@ -443,6 +449,8 @@ class BoxService(
 
     @OptIn(DelicateCoroutinesApi::class)
     internal fun onStartCommand(intent: Intent?): Int {
+        // Keep the alarm armed whenever the service runs, in case it was lost while the toggle is on.
+        Watchdog.sync(Application.application)
         // No intent: Android started the sticky service again after it ended the process (see
         // StartCommand). The user stopped it meanwhile: run nothing. Not a foreground start,
         // so it can end without startForeground.
@@ -503,6 +511,7 @@ class BoxService(
         killSwitchWatch = null
         startJob = GlobalScope.launch(Dispatchers.IO) {
             Settings.startedByUser = true
+            Watchdog.sync(Application.application)
             // the kill switch: nothing goes out around the tunnel while the core starts
             if (KillSwitch.on && service is VPNService) service.blockAll()
             initialize()
@@ -518,11 +527,13 @@ class BoxService(
 
     /** From the service's onCreate, once its Context is attached. */
     fun onCreate() {
+        isRunning = true
         status.observeForever(widgetObserver)
         status.observeForever(stateObserver)
     }
 
     fun onDestroy() {
+        isRunning = false
         status.removeObserver(widgetObserver)
         status.removeObserver(stateObserver)
         // Android can destroy the service without a stop: a later end of the process says so

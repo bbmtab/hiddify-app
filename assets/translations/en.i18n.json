@@ -894,6 +894,8 @@
         "launchOnBootMsg": "Start Hiddify and reconnect the last active profile after the device restarts",
         "autoReconnect": "Auto reconnect last connection",
         "autoReconnectMsg": "Restore the last active profile when Hiddify or its VPN service restarts",
+        "watchdog": "Connection watchdog",
+        "watchdogMsg": "Restart the service if the system kills it. Checks every 15 minutes; turn off if it drains battery",
         "connectionTestUrl": "Connection test URL",
         "clashApiPort": "Clash API port",
         "useSystemTlsEngine": "Use the system’s TLS when available",

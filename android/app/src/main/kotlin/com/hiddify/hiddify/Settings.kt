@@ -134,6 +134,16 @@ object Settings {
         get() = preferences.getBoolean(SettingsKey.AUTO_RECONNECT, false)
         set(value) = preferences.edit().putBoolean(SettingsKey.AUTO_RECONNECT, value).apply()
 
+    var watchdogEnabled: Boolean
+        get() = preferences.getBoolean(SettingsKey.WATCHDOG_ENABLED, false)
+        set(value) = preferences.edit().putBoolean(SettingsKey.WATCHDOG_ENABLED, value).apply()
+
+    /** Calls [onChange] when the watchdog toggle changes; the returned listener must be kept. */
+    fun watchWatchdog(onChange: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == SettingsKey.WATCHDOG_ENABLED) onChange()
+        }.also { preferences.registerOnSharedPreferenceChangeListener(it) }
+
     fun serviceClass(): Class<*> {
         return when (serviceMode) {
             ServiceMode.VPN -> VPNService::class.java
